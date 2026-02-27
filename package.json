@@ -1,0 +1,37 @@
+{
+  "name": "zhihu2md-plus",
+  "version": "1.0.0",
+  "description": "Chrome extension to convert Zhihu articles to Markdown",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint src --ext .ts,.vue",
+    "lint:fix": "eslint src --ext .ts,.vue --fix",
+    "format": "prettier --write \"src/**/*.{ts,vue,css,html}\""
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "element-plus": "^2.9.2",
+    "turndown": "^7.2.0",
+    "file-saver": "^2.0.5"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.30",
+    "@types/file-saver": "^2.0.7",
+    "@types/chrome": "^0.0.295",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "vue-tsc": "^2.2.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-vue": "^9.32.0",
+    "@typescript-eslint/eslint-plugin": "^8.26.1",
+    "@typescript-eslint/parser": "^8.26.1",
+    "prettier": "^3.5.3",
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.17",
+    "postcss": "^8.4.35"
+  }
+}
