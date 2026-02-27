@@ -20,6 +20,12 @@
 - **Markdown转换**: Turndown
 - **样式**: Tailwind CSS
 
+## 环境要求
+
+- **Node.js**: >= 18.0.0
+- **npm**: >= 9.0.0
+- **浏览器**: Chrome (需要支持 Manifest V3)
+
 ## 安装使用
 
 ### 1. 构建插件
