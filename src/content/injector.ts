@@ -124,6 +124,12 @@ function injectButton() {
 
 // 监听来自 popup 和 background 的消息
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'ping') {
+    // 响应 ping 消息，表示 content script 已加载
+    sendResponse({ status: 'ready' });
+    return true;
+  }
+
   if (request.action === 'download') {
     handleDownload();
     sendResponse({ success: true });

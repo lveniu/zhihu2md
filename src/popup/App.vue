@@ -24,6 +24,20 @@
         请前往知乎回答或文章页面
       </el-alert>
 
+      <el-alert
+        v-else-if="!isContentScriptReady"
+        type="error"
+        :closable="false"
+        show-icon
+      >
+        <template #title>
+          <span>插件未完全加载</span>
+        </template>
+        <template #default>
+          <p style="margin: 8px 0 0 0;">请刷新当前页面后重试 (F5)</p>
+        </template>
+      </el-alert>
+
       <div v-else class="actions">
         <el-button
           type="primary"
@@ -57,6 +71,8 @@ import { ElMessage } from 'element-plus';
 
 const isZhihuPage = ref(false);
 const isArticlePage = ref(false);
+const isContentScriptReady = ref(false);
+const checkingReady = ref(true);
 const downloading = ref(false);
 const options = ref({
   addTimestamp: true,
@@ -76,6 +92,20 @@ onMounted(async () => {
   if (result.options) {
     options.value = { ...options.value, ...result.options };
   }
+
+  // 检测 content script 是否已加载
+  if (isArticlePage.value && tab.id) {
+    try {
+      // 发送 ping 消息检测 content script 是否存在
+      await chrome.tabs.sendMessage(tab.id, { action: 'ping' });
+      isContentScriptReady.value = true;
+    } catch (e) {
+      // content script 未加载
+      isContentScriptReady.value = false;
+    }
+  }
+
+  checkingReady.value = false;
 });
 
 async function handleDownload() {
@@ -109,6 +139,7 @@ async function handleDownload() {
 
     // 检查错误类型
     if (error.message?.includes('Could not establish connection')) {
+      isContentScriptReady.value = false;
       ElMessage.error('插件未完全加载，请刷新页面后重试');
     } else {
       ElMessage.error('下载失败：' + (error.message || '未知错误'));
