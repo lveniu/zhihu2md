@@ -12,7 +12,16 @@
         :closable="false"
         show-icon
       >
-        请在知乎文章页面使用此插件
+        请在知乎页面使用此插件
+      </el-alert>
+
+      <el-alert
+        v-else-if="!isArticlePage"
+        type="warning"
+        :closable="false"
+        show-icon
+      >
+        请前往知乎回答或文章页面
       </el-alert>
 
       <div v-else class="actions">
@@ -44,8 +53,10 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { Download } from '@element-plus/icons-vue';
+import { ElMessage } from 'element-plus';
 
 const isZhihuPage = ref(false);
+const isArticlePage = ref(false);
 const downloading = ref(false);
 const options = ref({
   addTimestamp: true,
@@ -54,7 +65,11 @@ const options = ref({
 
 onMounted(async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  isZhihuPage.value = tab.url?.includes('zhihu.com') || false;
+  const url = tab.url || '';
+
+  isZhihuPage.value = url.includes('zhihu.com');
+  // 检查是否是文章页面
+  isArticlePage.value = url.includes('/answer/') || url.includes('/p/');
 
   // 从存储中读取选项
   const result = await chrome.storage.local.get(['options']);
@@ -69,12 +84,35 @@ async function handleDownload() {
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-    if (tab.id) {
-      // 向 content script 发送下载请求
-      await chrome.tabs.sendMessage(tab.id, { action: 'download' });
+    if (!tab.id) {
+      ElMessage.error('无法获取当前标签页');
+      return;
     }
-  } catch (error) {
+
+    // 检查是否是知乎文章页面
+    const url = tab.url || '';
+    if (!url.includes('zhihu.com')) {
+      ElMessage.warning('请在知乎文章页面使用此插件');
+      return;
+    }
+
+    if (!url.includes('/answer/') && !url.includes('/p/')) {
+      ElMessage.warning('当前页面不是文章页面，请前往知乎回答或文章页面');
+      return;
+    }
+
+    // 向 content script 发送下载请求
+    await chrome.tabs.sendMessage(tab.id, { action: 'download' });
+    ElMessage.success('下载成功！');
+  } catch (error: any) {
     console.error('下载失败:', error);
+
+    // 检查错误类型
+    if (error.message?.includes('Could not establish connection')) {
+      ElMessage.error('插件未完全加载，请刷新页面后重试');
+    } else {
+      ElMessage.error('下载失败：' + (error.message || '未知错误'));
+    }
   } finally {
     downloading.value = false;
   }
