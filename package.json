@@ -1,6 +1,6 @@
 {
   "name": "zhihu2md-plus",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Chrome extension to convert Zhihu articles to Markdown",
   "type": "module",
   "scripts": {
