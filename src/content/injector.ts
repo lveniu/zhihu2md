@@ -1,4 +1,4 @@
-import { extractArticle } from '../utils/markdown';
+import { extractArticle, convertToMarkdown } from '../utils/markdown';
 import { downloadMarkdown } from '../utils/downloader';
 import { sanitizeFilename } from '../utils/formatter';
 
@@ -48,7 +48,6 @@ function handleDownload() {
     return;
   }
 
-  const { convertToMarkdown } = require('../utils/markdown');
   const markdown = convertToMarkdown(article);
 
   const filename = sanitizeFilename(article.title || 'zhihu-article') + '.md';
@@ -122,3 +121,12 @@ function injectButton() {
   const button = createDownloadButton();
   document.body.appendChild(button);
 }
+
+// 监听来自 popup 和 background 的消息
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'download') {
+    handleDownload();
+    sendResponse({ success: true });
+  }
+  return true; // 保持消息通道开放以支持异步响应
+});
