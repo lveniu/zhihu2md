@@ -6,6 +6,25 @@ const turndownService = new TurndownService({
   bulletListMarker: '-',
 });
 
+// 解码知乎跳转链接
+function decodeZhihuLink(url: string): string {
+  if (!url.includes('link.zhihu.com/?target=')) {
+    return url;
+  }
+
+  try {
+    const urlObj = new URL(url);
+    const target = urlObj.searchParams.get('target');
+    if (target) {
+      return decodeURIComponent(target);
+    }
+  } catch (e) {
+    console.warn('Failed to decode zhihu link:', url, e);
+  }
+
+  return url;
+}
+
 // 保留代码块
 turndownService.addRule('codeBlock', {
   filter: (node) => {
@@ -25,6 +44,18 @@ turndownService.addRule('images', {
     const alt = node.alt || '';
     const src = node.src || '';
     return `![${alt}](${src})`;
+  },
+});
+
+// 处理链接：自动转换知乎跳转链接
+turndownService.addRule('zhihuLinks', {
+  filter: (node) => {
+    return node.nodeName === 'A' && node.getAttribute('href')?.includes('link.zhihu.com');
+  },
+  replacement: (content, node: HTMLElement) => {
+    const href = node.getAttribute('href') || '';
+    const decodedUrl = decodeZhihuLink(href);
+    return `[${content}](${decodedUrl})`;
   },
 });
 
@@ -77,6 +108,16 @@ export function extractArticle(): Article | null {
     const dataOriginal = img.getAttribute('data-original');
     if (dataOriginal) {
       img.src = dataOriginal;
+    }
+  });
+
+  // 转换知乎跳转链接为直达链接
+  const links = contentEl.querySelectorAll('a[href]');
+  links.forEach((link) => {
+    const originalHref = link.getAttribute('href');
+    if (originalHref) {
+      const decodedUrl = decodeZhihuLink(originalHref);
+      link.setAttribute('href', decodedUrl);
     }
   });
 
